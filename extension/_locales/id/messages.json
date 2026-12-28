@@ -1,0 +1,62 @@
+{
+  "extName": {
+    "message": "WidePane — Tata Letak Ultrawide untuk YouTube",
+    "description": "Nama ekstensi di Chrome dan Chrome Web Store"
+  },
+  "extDescription": {
+    "message": "Tonton video YouTube, komentar, live chat, dan rekomendasi berdampingan dalam tata letak 3 kolom rapi untuk monitor ultrawide.",
+    "description": "Ringkasan ekstensi di Chrome dan Chrome Web Store"
+  },
+  "brandShort": {
+    "message": "WidePane",
+    "description": "Nama singkat merek pada judul popup toolbar"
+  },
+  "toggleLayoutLabel": {
+    "message": "Tata letak layar lebar",
+    "description": "Label sakelar utama untuk menyalakan atau mematikan tata letak layar lebar"
+  },
+  "toggleLayoutHint": {
+    "message": "Video, komentar, dan video berikutnya berdampingan",
+    "description": "Teks bantuan di bawah sakelar utama"
+  },
+  "toggleContextLabel": {
+    "message": "Tampilkan kolom rekomendasi",
+    "description": "Label sakelar kedua untuk menampilkan atau menyembunyikan kolom rekomendasi kanan"
+  },
+  "toggleContextHint": {
+    "message": "Video berikutnya, playlist, dan bab video di kolom kanan",
+    "description": "Teks bantuan di bawah sakelar kedua"
+  },
+  "statusActive": {
+    "message": "Aktif di tab ini",
+    "description": "Baris status saat tata letak aktif di tab ini"
+  },
+  "statusViewport": {
+    "message": "Jendela kurang lebar — perbesar jendela",
+    "description": "Baris status saat jendela browser kurang lebar"
+  },
+  "statusTheater": {
+    "message": "Mode bioskop/layar penuh: tampilan asli",
+    "description": "Baris status saat mode bioskop atau layar penuh aktif"
+  },
+  "statusDisabled": {
+    "message": "Dimatikan",
+    "description": "Baris status saat sakelar tata letak dimatikan"
+  },
+  "statusUnsupported": {
+    "message": "Tampilan YouTube ini belum didukung: tampilan asli",
+    "description": "Baris status saat WidePane memakai tampilan asli YouTube"
+  },
+  "statusPending": {
+    "message": "Memuat video…",
+    "description": "Baris status saat halaman video sedang dimuat"
+  },
+  "statusNone": {
+    "message": "Buka sebuah video YouTube",
+    "description": "Baris status saat tab aktif bukan halaman video YouTube"
+  },
+  "footerNote": {
+    "message": "Berlaku otomatis di halaman video saat jendela browser selebar monitor ultrawide.",
+    "description": "Catatan kaki tentang aktivasi otomatis"
+  }
+}

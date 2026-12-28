@@ -1,0 +1,69 @@
+# Backlog — UltraWatch iterasi 2
+
+> Upgrade Strategist · basis: `qa/qc-report.md` (423/432, 9 FAIL, Major 3), `qa/persona-report.md` (rata-rata 7.0).
+> Target: semua check QC PASS + persona ≥ 8. Prinsip: perubahan sedikit, dampak besar; banyak item justru **menghapus** kode/aturan.
+> 9 FAIL saat ini = K11/A3 chat-reopen (6) + F4 spill 2400 (2) + A3 `/live/` (1) → semuanya ditutup oleh Must M1, M2, M4.
+
+## Keputusan terhadap posisi Orkestrator
+- **Setuju:** M1 (reopen chat), M2 (`/live/`), M3 (fallback), deskripsi pindah ke atas kolom 2 (VOD), popup bahasa awam.
+- **Lebih jauh:** lebar chat **disamakan** dengan komentar (maks 720, F7 800), bukan 640. Grid jadi identik di semua mode → keluhan Nadia (pinggiran 138px kosong) beres, **dan** lompatan grid 80px vod→live (BUG-05) hilang gratis. Name+pesan di chat YouTube inline, jadi kekhawatiran K3 ("nama↔pesan berjauhan") tidak berlaku. Satu token lebih sedikit.
+- **Beda:** gate `/live/` pakai allowlist path (`/watch` atau `/live/<id>`) + `ytd-watch-flexy:not([hidden])`, **bukan** hanya flexy. Flexy tetap ada (hidden) di halaman lain & atribut `hidden` bisa terlambat saat transisi SPA → risiko kedip Cockpit di Home.
+- **Turun prioritas:** BUG-05 jadi Should (setelah M5 sisa efeknya tak terlihat: komentar tersembunyi sesaat di kolom 2). Auto-swap komentar saat chat ditutup → Later.
+
+## MUST (iterasi 2)
+
+| ID | Masalah (bukti) | Perilaku yang dimaksud | Acceptance (harness/screenshot) | File |
+|---|---|---|---|---|
+| **M1** Reopen chat | BUG-01: chat ditutup → kolom 2 lubang hitam 560px, tombol "Open panel" ada di `#bottom-row > #teaser-carousel` yang di-`display:none` (`qc-hidechat-*-hidden.png`, `qc-ref-native-hidechat-3440-hidden.png`). | Saat mode live/replay **dan** chat collapsed (`ytd-watch-flexy[live-chat-present]:not([live-chat-present-and-expanded])` atau `ytd-live-chat-frame[collapsed]` — verifikasi dgn `qc-probe-chatentry.mjs`): `place('teaser', #teaser-carousel, {parent: conv, first:true})`; `#chat-container` yang collapsed tidak memakan ruang. Klik "Open panel" → chat kembali setinggi kolom, teaser dikembalikan (restore). Sisa kolom 2 kosong (pilihan user, K11). Tidak ada auto-swap. | `qc-hidechat-live-3440`, `qc-hidechat-replay-3440`: K11 "re-open control visible" PASS; K11 "control at top of conversation column" PASS (QC ubah check: terima tombol teaser dalam 160px teratas kolom 2, karena `#show-hide-button` sudah tidak dirender YouTube — lihat SKIP REF); A3 "chat back at full height" PASS dengan klik tombol teaser (ubah `method` di verify.mjs) → chat.h ≥ 1120. Screenshot sesudah tutup: kartu "Live chat · Open panel" di atas kolom 2. | content.js (SEL.teaser, activate), content.css, verify.mjs, check.mjs |
+| **M2** `/live/<id>` | BUG-02: `qc-live-path-3440` active=null (`qc-live-path-3440.png`). | Helper tunggal `isWatchPath()` = `pathname === '/watch' \|\| /^\/live\/[\w-]+/.test(pathname)`, dipakai di `gateReason` **dan** jalur provisional `evaluate`. Sisanya tetap (flexy tidak hidden/theater/fullscreen). `/live` (halaman channel tab) tidak cocok krn butuh id. | `qc-live-path-3440` A3 PASS: active=true, mode=live, chat.h ≥ 1120; `spa-results-3440` & `qc-miniplayer-3440` tetap PASS. | content.js |
+| **M3** Fallback aman | BUG-03 varian side-rail rusak (`variant-siderail-*.png`); BUG-08 kunci scroll bila flexy tak pernah muncul. NFR "tahan perubahan" FAIL. | (a) `UNSUPPORTED_ATTRS = ['side-rail-with-border','using-fixed-panel','split-scroll']` di blok konfigurasi; ada salah satu → reason `unsupported-layout`, native, `warnOnce`. Tambahkan ke `FLEXY_ATTRS` agar flip langsung terdeteksi. (b) **Cek geometri sekali** setiap `layoutKey` berubah (rAF setelah aktivasi): `#player`, stage, `#uw-conversation`, context (jika ON) semua w>0,h>0 dan `right ≤ innerWidth+1`, `left ≥ 0`. Gagal → `deactivate()`, `warnOnce('geometry', …)`, latch per `video-id` (tidak dicoba lagi sampai video berganti) → tanpa loop on/off. (c) Kunci overflow `html, body` hanya jika `html[data-uw-active="true"]:has(ytd-watch-flexy:not([theater]):not([fullscreen]):not([hidden]))`; jika `yt-navigate-finish` lewat tanpa flexy → deactivate + putus `bootObserver`. | Skenario baru `qc-variant-sim-3440`: set atribut `side-rail-with-border` pada flexy via evaluate → ≤1 frame: active=null, html overflow ≠ hidden, tepat 1 baris warn; hapus atribut → aktif lagi. `qc-geom-break-3440`: inject `#secondary{display:none!important}` → native, 1 warn, ≤1 "Cockpit on" + ≤1 "Cockpit off" dalam 5 s. Static check: selector overflow memuat `:has(ytd-watch-flexy`. A9: 0 error. 17 skenario Engineer tetap identik piksel. | content.js, content.css, verify.mjs, check.mjs |
+| **M4** Spill 2300–2450 | BUG-04: `qc-vod-2400`/`qc-live-2400` left=right=15. | `--uw-conv-w: clamp(var(--uw-conv-min), var(--uw-rest) * 0.55, min(var(--uw-conv-max), var(--uw-rest) - var(--uw-ctx-min)))`. | F4 "grid inside 24px padding" PASS di 2400 (left=right=24); 3440/2560/5120 track tidak berubah (1948/720/560, 1326/632/517). | content.css |
+| **M5** Lebar chat = komentar | Persona #5 Nadia: chat 560 + pinggiran ±138px kosong (`live-3440.png`); BUG-05: grid geser 80px vod→live. | Hapus override `--uw-conv-max: 560px` (mode chat) dan F7-chat 640. Satu set angka untuk semua mode: kolom 2 maks 720 (F7: 800). | `live-3440`: conv.w=720, stage.x=82 **sama dengan** `vod-3440`; chat.h ≥ 1120 (A3); `replay-3440` A4 tetap; `live-2560` = 1326/632/517. F7 live: conv 800. | content.css |
+| **M6** Deskripsi dekat video | Persona #1 (Budi, Raka): kartu deskripsi di pojok kanan atas, titik terjauh dari video (`vod-3440.png` vs `baseline-native-vod-3440.png`). | Mode **vod** (Context ON maupun OFF): kartu deskripsi collapsed = anak pertama kolom 2, di atas header komentar (ikut scroll; header sortir tetap sticky). Urutan baca = native: video → deskripsi → komentar. Mode live/replay: tetap paling atas Context (OFF → tidak tampil). Kode jadi lebih sederhana: `descTarget = mode==='vod' ? conv-first : ctxOn ? ctx-first : null`. Kolom 3 VOD diawali chip/rekomendasi. | `vod-3440`, `vod-2560`, light: `#description` di dalam `#uw-conversation`, y < y thread pertama; A1 tetap PASS (target ≥ 6 komentar @3440, ≥ 4 @2560); `replay-3440`/`live-3440`: deskripsi di atas Context. `qc-perf-3440` expand deskripsi: stage tak bergeser. A7: deskripsi kembali ke `#bottom-row`. | content.js, check.mjs (cek lokasi deskripsi) |
+| **M7** Popup bahasa awam | Persona #3 (Budi, Nadia): "Cockpit", "Context", "≥ 2300px & rasio ≥ 2:1" (`popup-light.png`); harapan toggle 2 salah. | Baris 1: **"Tata letak layar lebar"** · hint "Video, komentar, dan video berikutnya berdampingan". Baris 2: **"Tampilkan kolom rekomendasi"** · hint "Video berikutnya, playlist, dan bab video di kolom kanan". Footer: "Berlaku otomatis di halaman video saat jendela browser selebar monitor ultrawide." Tanpa px/rasio/jargon. | `popup-shot.mjs` light+dark; static check: `popup.html` tidak memuat `Cockpit`, `Context`, `px`, `rasio`, `≥`. Tinggi popup tidak bertambah > 1 baris. | popup.html, check.mjs |
+| **M8** Encoding | BUG-10: `content.css` BOM + mojibake. | Simpan UTF-8 tanpa BOM; perbaiki komentar `â€”`, `Â§`, `Â·`. | Static check: 3 byte awal ≠ `EF BB BF`, tidak ada `â€`/`Â` di `extension/**`. | content.css, check.mjs |
+
+## SHOULD (kerjakan jika Must hijau; masing-masing ≤ ±20 baris)
+
+| ID | Masalah | Perilaku | Acceptance | File |
+|---|---|---|---|---|
+| **S1** Kepadatan komentar | Persona #4 Raka: ±7 komentar/layar, baris "N replies" + jarak besar (`vod-3440.png`). M6 memakan ±110px. | Hanya whitespace: jarak antar thread 16→8px, margin atas/bawah blok replies → 0, tombol "N replies" tinggi 32px. Font, avatar, target klik like/reply (≥32px) tetap. | `vod-3440` (dQw4w9WgXcQ) komentar terlihat ≥ 7 **dengan** deskripsi di atas; pitch thread 1-baris ≤ 80px; tombol like/reply h ≥ 32. | content.css |
+| **S2** Status di popup | Budi: "kok berubah / kok tidak berubah?". | Satu baris status di bawah toggle: popup `chrome.tabs.query({active,currentWindow})` → `chrome.tabs.sendMessage(id,{uw:'status'})`; content script balas `gateReason`. Teks: "Aktif di tab ini" · "Jendela kurang lebar — perbesar jendela" · "Mode bioskop/layar penuh: tampilan asli" · "Buka sebuah video YouTube" (juga bila tak ada balasan) · "Dimatikan". Tanpa izin baru (`tabs` tidak diperlukan). | Manifest permissions tetap `["storage"]`; screenshot popup dgn tab watch aktif menampilkan "Aktif di tab ini"; tab non-YouTube → "Buka sebuah video YouTube", 0 error konsol popup. | popup.html/js/css, content.js |
+| **S3** Shelf `#below` | BUG-06: merch ("tagged products"), info panel (clarification) disembunyikan → NFR "tidak merusak". | Pindahkan (via `place()`) **hanya** merch shelf + info panel/clarification (selector dicari Engineer dengan probe, maks 2 key) ke Context tepat di atas rekomendasi/di bawah deskripsi (mode chat). Context OFF → tetap tersembunyi. Selain itu tetap disembunyikan. | `live-3440` (Lofi Girl): shelf produk terlihat di Context; A7 shelf kembali ke `#below`; stage meta tetap 116px. | content.js, content.css |
+| **S4** Clamp judul rek | BUG-07: judul 3 baris (`vod-3440-light.png`, `qc-vod-2400.png`). | Judul rekomendasi `line-clamp: 2` (selector dari dom-map: judul di `yt-lockup-view-model`). | Tidak ada judul rek > 2 baris (tinggi judul ≤ 40px) di vod-3440/2400; jumlah rek terlihat ≥ sebelumnya. | content.css |
+| **S5** Mode awal | BUG-05 sisa: komentar sempat dipindah ke kolom 2 lalu kembali di halaman live/replay. | Jangan pindahkan komentar ke kolom 2 sebelum `yt-page-data-updated` untuk `video-id` saat ini (flag reset di `yt-navigate-start`). Grid tidak terpengaruh (M5). | `qc-hidechat-live-3440`, `qc-live-2400`: baris log pertama `Cockpit on (live)`/`(replay)`; 0 pemindahan komentar ke `#uw-conversation` di skenario live. | content.js |
+
+## LATER (alasan singkat)
+- **Toggle "sembunyikan komentar"** (Budi ingin sembunyikan komentar, bukan rekomendasi): mengubah F7 & grid 2-kolom baru; label M7 sudah membuat perilaku toggle sesuai harapan. Evaluasi setelah skor persona putaran 2.
+- **Auto-swap komentar ke kolom 2 saat chat ditutup:** grid tetap, tapi menambah transisi mode di aksi user; M1 sudah memberi jalan kembali.
+- **Kotak komentar replay (scroll di dalam scroll, Nadia):** K1 tetap perlu agar rekomendasi terjangkau; tinjau ulang bila persona masih mengeluh.
+- **Dukungan penuh varian side-rail:** eksperimen non-deterministik, tidak bisa diuji stabil; M3 memberi fallback native dulu.
+- **BUG-09 gutter kanan ±15px:** diterima & didokumentasikan (scrollbar thin + `scrollbar-gutter: stable` mencegah lompatan lebar; kompensasi menambah aturan rapuh).
+- `restore()` tidak lagi `node.remove()` (kembalikan ke `#below`) · grid rek 2 kolom di 32:9 · styling iframe chat (`all_frames`) · opsi video di tengah.
+
+## REJECTED
+- **Placeholder "chat replay kosong sebelum play":** perilaku native; iframe lintas-origin tak bisa diisi tanpa `all_frames`, dan teks buatan bisa salah (chat replay dimatikan/kosong). Biaya > manfaat.
+- **Chat > 720px untuk "memakai pinggiran":** baris chat terlalu panjang; di 3440 sisa pinggiran setelah M5 = 58px/sisi, sama dengan VOD.
+- **Gate hanya `ytd-watch-flexy`:** risiko aktif sesaat di halaman non-watch saat transisi (lihat Keputusan).
+- **Judul/teks lebih besar di Stage, thumbnail rek lebih besar:** merusak meta 116px / jumlah rek (A1). Native tetap.
+- **Onboarding/tooltip pertama kali:** UI baru + state; S2 menjawab "kenapa berubah" lebih murah.
+- **Pindahkan semua anak `#below` secara generik:** node tak dikenal → risiko tinggi; S3 dibatasi 2 node.
+
+## Perubahan teks dokumen
+
+**PRD** — changelog: tambah "**1.2:** chat & komentar satu lebar (720/800); deskripsi VOD di atas kolom 2; gate `/watch` + `/live/<id>`; fallback layout tak dikenal; popup bahasa awam."
+- §3.1 baris Kolom 2 → "**Live chat jika ada** (live, premiere, chat replay); jika tidak → komentar. Mode komentar: kartu deskripsi (collapsed) di paling atas, lalu komentar. Chat ditutup user → kartu native 'Live chat · Open panel' di atas kolom. Jika keduanya tidak ada → empty state."
+- §3.1 baris Kolom 3 → "Urutan dari atas: deskripsi (hanya mode chat) → shelf merch/info panel → playlist/engagement panel → komentar (hanya replay) → rekomendasi."
+- §3.2 → "Kolom 2 = clamp(400px, ~55% W_sisa, 720px) di **semua** mode (F7: 800px); tidak lebih dari W_sisa − 360px."
+- §3.3 butir 1 → "Halaman tonton: URL `/watch` atau `/live/<id>`, dan `ytd-watch-flexy` tampil. Layout YouTube yang tidak dikenali (atribut varian, atau kolom di luar layar setelah aktif) → native."
+- F6 → "Popup: toggle **Tata letak layar lebar** dan **Tampilkan kolom rekomendasi** (bahasa awam, tanpa angka px/rasio)…"
+- §5 Tahan perubahan → tambah: "Setelah aktif, cek geometri sekali; gagal → native + 1 log."
+
+**design-spec**
+- K3 → "Komentar **dan chat** maks 720px (F7: 800px); teks komentar maks 75ch. Chat YouTube inline (nama+pesan satu baris), lebar sama menghapus geser grid antar mode."
+- K8 → "Mode komentar: kartu deskripsi native di **atas kolom 2** (bersebelahan dengan video, urutan baca native). Mode chat: paling atas kolom 3."
+- K11 & §3.3 baris "Chat disembunyikan user" & §10 → "Kartu native `#teaser-carousel` ('Live chat · Open panel') dipindah ke atas kolom 2; sisa kolom kosong. (`#show-hide-button` tidak lagi dirender YouTube.)"
+- §1.1 token → hapus "mode chat: --uw-conv-max: 560px"; §1.3 hapus "mode chat: 640px"; §1.2 `--uw-conv-w` = rumus M4.
+- §3.2 bullet "Tombol 'Sembunyikan chat' di bawah frame" → "Tombol ✕ native di header chat menutup chat (lihat K11)."
+- §4 butir 2 → "Kartu deskripsi — **hanya mode chat**". §6 SPA → "Lebar kolom sama di semua mode; tidak ada geser grid saat komentar ↔ chat."
+- §7 wireframe popup → teks M7 (+ baris status S2 bila dikerjakan). §8 kolom "Chat: Conv / Ctx" = sama dengan kolom Komentar (3440: 720/560, sisa 58). §9.2 → LIVE CHAT 720, sisi 58+24.

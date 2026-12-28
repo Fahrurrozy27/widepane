@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer';
+import fs from 'node:fs/promises';
+const ext = process.argv[2];
+const browser = await puppeteer.launch({ headless: true, enableExtensions: true, pipe: true, args: ['--lang=en-US', '--mute-audio'] });
+const id = await browser.installExtension(ext);
+console.log('id', id);
+const page = await browser.newPage();
+await page.setViewport({ width: 3440, height: 1300 });
+await page.goto('https://www.youtube.com/watch?v=dQw4w9WgXcQ', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await new Promise((r) => setTimeout(r, 7000));
+console.log('url', page.url());
+console.log(await page.evaluate(() => ({ flexy: !!document.querySelector('ytd-watch-flexy'), marker: document.documentElement.getAttribute('data-smoke'), title: document.title, player: document.querySelector('#movie_player')?.getBoundingClientRect().toJSON() })));
+await page.screenshot({ path: process.argv[3] });
+await browser.close();

@@ -1,0 +1,150 @@
+name: CI — Extension Validation
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  validate:
+    name: Validate Extension & Packaging
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check Node version
+        run: node -v
+
+      - name: Validate extension/manifest.json, _locales parity & referenced files
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const extDir = path.resolve("extension");
+            const manifestPath = path.join(extDir, "manifest.json");
+            const m = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+
+            const assert = (cond, msg) => {
+              if (!cond) { console.error("FAIL:", msg); process.exit(1); }
+            };
+
+            const loadLocale = (locale) => {
+              const p = path.join(extDir, "_locales", locale, "messages.json");
+              assert(fs.existsSync(p), `Missing locale file: extension/_locales/${locale}/messages.json`);
+              const buf = fs.readFileSync(p);
+              assert(!(buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf), `UTF-8 BOM detected in _locales/${locale}/messages.json`);
+              const data = JSON.parse(buf.toString("utf8"));
+              assert(data && typeof data === "object" && !Array.isArray(data), `_locales/${locale}/messages.json must be a JSON object`);
+              for (const [k, v] of Object.entries(data)) {
+                assert(v && typeof v.message === "string" && v.message.trim().length > 0, `_locales/${locale}/messages.json key "${k}" must have a non-empty string "message"`);
+              }
+              return data;
+            };
+
+            const resolveMsg = (str, messages, field, locale) => {
+              assert(typeof str === "string" && str.trim().length > 0, `${field} must be a non-empty string`);
+              return str.replace(/__MSG_([A-Za-z0-9_@]+)__/g, (full, key) => {
+                const entry = messages[key] || Object.entries(messages).find(([k]) => k.toLowerCase() === key.toLowerCase())?.[1];
+                assert(entry && typeof entry.message === "string", `${field}: unresolved placeholder ${full} in _locales/${locale}/messages.json`);
+                return entry.message;
+              });
+            };
+
+            assert(m.manifest_version === 3, "manifest_version must be 3");
+            assert(typeof m.version === "string" && /^\d+(\.\d+){0,3}$/.test(m.version), "version must be 1..4 dot-separated integers");
+            assert(m.default_locale === "en", `default_locale must be "en" (found ${JSON.stringify(m.default_locale)})`);
+
+            const en = loadLocale("en");
+            const id = loadLocale("id");
+            const enKeys = Object.keys(en).sort();
+            const idKeys = Object.keys(id).sort();
+            const missingInId = enKeys.filter((k) => !Object.prototype.hasOwnProperty.call(id, k));
+            const extraInId = idKeys.filter((k) => !Object.prototype.hasOwnProperty.call(en, k));
+            assert(missingInId.length === 0, `_locales/id/messages.json missing keys: ${missingInId.join(", ")}`);
+            assert(extraInId.length === 0, `_locales/id/messages.json has extra keys not in en: ${extraInId.join(", ")}`);
+
+            for (const [locale, messages] of [["en", en], ["id", id]]) {
+              const name = resolveMsg(m.name, messages, "name", locale);
+              const desc = resolveMsg(m.description, messages, "description", locale);
+              assert(name.length > 0 && name.length <= 75, `[${locale}] resolved name must be 1..75 chars (got ${name.length}: "${name}")`);
+              assert(desc.length > 0 && desc.length <= 132, `[${locale}] resolved description must be 1..132 chars (got ${desc.length}: "${desc}")`);
+              if (m.short_name) resolveMsg(m.short_name, messages, "short_name", locale);
+              if (m.action?.default_title) resolveMsg(m.action.default_title, messages, "action.default_title", locale);
+            }
+
+            const filesToCheck = [];
+            for (const p of Object.values(m.icons || {})) filesToCheck.push(p);
+            if (m.action?.default_popup) filesToCheck.push(m.action.default_popup);
+            for (const p of Object.values(m.action?.default_icon || {})) filesToCheck.push(p);
+            for (const cs of m.content_scripts || []) {
+              for (const p of cs.js || []) filesToCheck.push(p);
+              for (const p of cs.css || []) filesToCheck.push(p);
+            }
+
+            for (const rel of filesToCheck) {
+              const full = path.join(extDir, rel);
+              assert(fs.existsSync(full), `Referenced file missing: extension/${rel}`);
+            }
+
+            const resolvedEnName = resolveMsg(m.name, en, "name", "en");
+            console.log(`PASS: manifest.json valid (${resolvedEnName} v${m.version}, ${enKeys.length} i18n keys matched across en & id, ${filesToCheck.length} referenced files verified)`);
+          '
+
+      - name: Syntax-check JavaScript files
+        run: |
+          node --check extension/content.js
+          node --check extension/popup/popup.js
+          node --check tools/pack-cws.mjs
+          node --check tools/make-store-assets.mjs
+
+      - name: Check zero UTF-8 BOM and zero mojibake in extension/
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const TEXT_EXTS = new Set([".js", ".mjs", ".css", ".html", ".json", ".md"]);
+            const MOJIBAKE_RE = /(\uFFFD|\u00C3[\u0080-\u00BF]|\u00C2[\u0080-\u00BF]|\u00E2\u20AC[\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]|\u00E2\u2020[\u2019\u201C]|\u00EF\u00BB\u00BF)/;
+
+            function walk(dir) {
+              const out = [];
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) out.push(...walk(full));
+                else if (TEXT_EXTS.has(path.extname(entry.name).toLowerCase())) out.push(full);
+              }
+              return out;
+            }
+
+            const files = walk(path.resolve("extension"));
+            let failed = false;
+
+            for (const file of files) {
+              const buf = fs.readFileSync(file);
+              const rel = path.relative(process.cwd(), file);
+              if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
+                console.error(`FAIL: UTF-8 BOM detected in ${rel}`);
+                failed = true;
+              }
+              const text = buf.toString("utf8");
+              const m = text.match(MOJIBAKE_RE);
+              if (m) {
+                console.error(`FAIL: Potential mojibake sequence (${JSON.stringify(m[0])}) in ${rel}`);
+                failed = true;
+              }
+            }
+
+            if (failed) process.exit(1);
+            console.log(`PASS: ${files.length} text files in extension/ have zero UTF-8 BOM and zero mojibake.`);
+          '
+
+      - name: Smoke-test Chrome Web Store ZIP packaging
+        run: |
+          node tools/pack-cws.mjs
+          ls -lh dist/*.zip

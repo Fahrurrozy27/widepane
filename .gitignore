@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+qa/harness/node_modules/
+
+# Build & packaging outputs
+dist/
+*.zip
+
+# Environment secrets
+.env
+.env.*
+
+# Generated QA logs & transient evidence
+# (store-assets/ is intentionally tracked so GitHub README renders visual previews)
+qa/metrics.json
+qa/check-report.json
+qa/popup-metrics.json
+qa/qc-check-final.log
+qa/screenshots/
+
+# OS metadata
+.DS_Store
+Thumbs.db

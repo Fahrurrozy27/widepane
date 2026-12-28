@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>WidePane</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <img src="../icons/icon-48.png" width="20" height="20" alt="">
+    <h1 data-i18n="brandShort">WidePane</h1>
+  </header>
+
+  <main class="rows">
+    <label class="row" for="enabled">
+      <span class="text">
+        <span class="label" data-i18n="toggleLayoutLabel">Ultrawide 3-column layout</span>
+        <span class="hint" data-i18n="toggleLayoutHint">Video, comments or live chat, and Up Next side by side</span>
+      </span>
+      <input id="enabled" type="checkbox" role="switch" switch checked>
+    </label>
+
+    <label class="row" for="recs">
+      <span class="text">
+        <span class="label" data-i18n="toggleContextLabel">Show recommendations column</span>
+        <span class="hint" data-i18n="toggleContextHint">Up Next videos, playlists, and chapters on the right</span>
+      </span>
+      <input id="recs" type="checkbox" role="switch" switch checked>
+    </label>
+
+    <p class="status" id="status" role="status" aria-live="polite">&nbsp;</p>
+  </main>
+
+  <footer class="foot" data-i18n="footerNote">
+    Activates automatically on YouTube watch pages on ultrawide screens.
+  </footer>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

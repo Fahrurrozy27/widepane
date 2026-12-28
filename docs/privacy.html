@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Privacy Policy — WidePane</title>
+  <meta name="description" content="Privacy Policy for WidePane, an ultrawide layout extension for YouTube. No personal data, no tracking, no analytics.">
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Raw color tokens matching the extension's calm YouTube-aligned neutral palette */
+      --bg-light: #ffffff;
+      --bg-dark: #0f0f0f;
+      --surface-light: #f8f8f8;
+      --surface-dark: #1c1c1c;
+      --text-light: #0f0f0f;
+      --text-dark: #f1f1f1;
+      --text-muted-light: #595959;
+      --text-muted-dark: #aaaaaa;
+      --border-light: rgba(0, 0, 0, 0.12);
+      --border-dark: rgba(255, 255, 255, 0.14);
+      --accent-light: #065fd4;
+      --accent-dark: #3ea6ff;
+      --code-bg-light: rgba(0, 0, 0, 0.06);
+      --code-bg-dark: rgba(255, 255, 255, 0.1);
+      --badge-bg-light: #eef5ff;
+      --badge-bg-dark: rgba(62, 166, 255, 0.14);
+      --badge-text-light: #0547a0;
+      --badge-text-dark: #8cc8ff;
+
+      /* Resolved semantic tokens (fallback for browsers without light-dark()) */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --text: var(--text-light);
+      --text-muted: var(--text-muted-light);
+      --border: var(--border-light);
+      --accent: var(--accent-light);
+      --code-bg: var(--code-bg-light);
+      --badge-bg: var(--badge-bg-light);
+      --badge-text: var(--badge-text-light);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --text: var(--text-dark);
+        --text-muted: var(--text-muted-dark);
+        --border: var(--border-dark);
+        --accent: var(--accent-dark);
+        --code-bg: var(--code-bg-dark);
+        --badge-bg: var(--badge-bg-dark);
+        --badge-text: var(--badge-text-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+        --badge-bg: light-dark(var(--badge-bg-light), var(--badge-bg-dark));
+        --badge-text: light-dark(var(--badge-text-light), var(--badge-text-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 4vw, 1.75rem);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+      text-align: start;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      inline-size: 100%;
+      max-inline-size: 46rem;
+      margin-inline: auto;
+    }
+
+    header.doc-header {
+      padding-block-end: 1.5rem;
+      margin-block-end: 1.75rem;
+      border-block-end: 1px solid var(--border);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .brand-mark {
+      flex: none;
+      display: block;
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+    }
+
+    .brand-name {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.125rem);
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .meta {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+    }
+
+    .summary-card {
+      padding: 1.125rem 1.25rem;
+      margin-block-end: 2rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+    }
+
+    .summary-badge {
+      display: inline-block;
+      padding: 0.1875rem 0.625rem;
+      margin-block-end: 0.625rem;
+      border-radius: 999px;
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .summary-card p {
+      margin: 0;
+    }
+
+    section {
+      margin-block-end: 2rem;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem);
+      line-height: 1.3;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+
+    p, li {
+      max-inline-size: 68ch;
+      text-wrap: pretty;
+    }
+
+    p {
+      margin: 0 0 0.875rem;
+    }
+
+    ul, ol {
+      margin: 0 0 1rem;
+      padding-inline-start: 1.375rem;
+    }
+
+    li {
+      margin-block-end: 0.45rem;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 0.16em;
+      overflow-wrap: anywhere;
+    }
+
+    a:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.875em;
+      padding: 0.12em 0.38em;
+      border-radius: 0.3rem;
+      background-color: var(--code-bg);
+      overflow-wrap: anywhere;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-block: 1rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 0.625rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      text-align: start;
+    }
+
+    th, td {
+      padding: 0.75rem 0.9375rem;
+      border-block-end: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-block-end: 0;
+    }
+
+    th {
+      background-color: var(--surface);
+      font-weight: 600;
+      text-wrap: balance;
+    }
+
+    footer.doc-footer {
+      padding-block-start: 1.5rem;
+      margin-block-start: 2.5rem;
+      border-block-start: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    footer.doc-footer p {
+      margin-block-end: 0.5rem;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #ffffff;
+        color: #000000;
+      }
+      .summary-card, .table-wrap {
+        border-color: #cccccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="doc-header">
+      <div class="brand-row">
+        <svg class="brand-mark" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="wp-bg" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#262C3B"/>
+              <stop offset="100%" stop-color="#11141C"/>
+            </linearGradient>
+            <linearGradient id="wp-stage" x1="10" y1="21" x2="50" y2="75" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF4769"/>
+              <stop offset="100%" stop-color="#CC1038"/>
+            </linearGradient>
+          </defs>
+          <rect x="0.75" y="0.75" width="94.5" height="94.5" rx="21.5" fill="url(#wp-bg)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+          <rect x="10" y="21" width="40" height="54" rx="7" fill="url(#wp-stage)"/>
+          <rect x="55" y="21" width="14" height="54" rx="4.5" fill="#F1F5F9"/>
+          <rect x="74" y="21" width="12" height="54" rx="4" fill="#8C9BB0"/>
+        </svg>
+        <span class="brand-name">WidePane</span>
+      </div>
+      <h1>Privacy Policy</h1>
+      <p class="meta">Last updated: <time datetime="2026-12-28">December 28, 2026</time></p>
+    </header>
+
+    <main>
+      <div class="summary-card" role="note" aria-label="Privacy summary">
+        <span class="summary-badge">Zero Tracking · Zero Analytics · Zero Developer Servers</span>
+        <p>
+          <strong>WidePane</strong> does not collect, track, sell, or share your personal information,
+          browsing history, or YouTube watch activity. It makes zero network requests to developer or
+          third-party servers and saves only two simple on/off layout preferences in Chrome's built-in
+          extension storage.
+        </p>
+      </div>
+
+      <section aria-labelledby="s-data">
+        <h2 id="s-data">1. What Data Is Stored (and What Is Not Collected)</h2>
+        <p>WidePane stores only two non-personal boolean layout preferences:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Preference Key</th>
+                <th scope="col">Type</th>
+                <th scope="col">Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>enabled</code></td>
+                <td><code>true</code> / <code>false</code></td>
+                <td>Remembers whether the ultrawide three-column layout on YouTube is turned on or off.</td>
+              </tr>
+              <tr>
+                <td><code>showContext</code></td>
+                <td><code>true</code> / <code>false</code></td>
+                <td>Remembers whether the right-hand recommendations and context column is shown or hidden.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>WidePane does <strong>not</strong> collect, store, log, or transmit:</p>
+        <ul>
+          <li>Personally identifiable information (name, email address, account ID, or IP address)</li>
+          <li>Google or YouTube account credentials or authentication tokens</li>
+          <li>Browsing history, watched video URLs, search queries, or watch time</li>
+          <li>Comments, live chat messages, playlists, or any YouTube page content</li>
+          <li>Clicks, scroll behavior, usage analytics, crash reports, or telemetry</li>
+          <li>Cookies or cross-site tracking identifiers</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="s-storage">
+        <h2 id="s-storage">2. How Data Is Stored (Chrome Sync Disclosure)</h2>
+        <p>
+          Your two boolean preferences (<code>enabled</code> and <code>showContext</code>) are stored
+          using Chrome's built-in <code>chrome.storage.sync</code> API.
+        </p>
+        <ul>
+          <li>
+            <strong>When Chrome Sync is enabled:</strong> Google Chrome automatically synchronizes these
+            two preference flags across your signed-in Chrome browsers through Google's Chrome Sync
+            servers, governed by the
+            <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Privacy Policy</a>.
+            This off-device sync is managed solely by Chrome under your Google Account; the developer of
+            WidePane (<code>Fahrurrozy27</code>) never receives or accesses this data.
+          </li>
+          <li>
+            <strong>When Chrome Sync is disabled:</strong> Chrome stores these two preferences strictly
+            locally on your device.
+          </li>
+        </ul>
+        <p>
+          WidePane operates no developer servers, makes zero outbound network requests (no
+          <code>fetch</code>, <code>XMLHttpRequest</code>, <code>WebSocket</code>, or beacon calls),
+          and executes no remotely hosted code.
+        </p>
+      </section>
+
+      <section aria-labelledby="s-use">
+        <h2 id="s-use">3. How Data Is Used</h2>
+        <p>The two stored preferences are used exclusively to provide the extension's core layout feature:</p>
+        <ul>
+          <li><code>enabled</code> toggles the ultrawide three-column layout on or off immediately across open YouTube tabs.</li>
+          <li><code>showContext</code> shows or hides the right-hand recommendations column immediately across open YouTube tabs.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="s-permissions">
+        <h2 id="s-permissions">4. Browser Permissions Explained</h2>
+        <p>WidePane requests the minimum permissions needed to work:</p>
+        <ul>
+          <li>
+            <strong><code>storage</code></strong> — Used solely to save and synchronize the two boolean
+            preferences listed above.
+          </li>
+          <li>
+            <strong><code>https://www.youtube.com/*</code></strong> — Used solely to arrange existing
+            YouTube watch page sections (video player, description, comments or live chat, and
+            recommendations) into a three-column layout on ultrawide browser windows, and to restore
+            YouTube's native layout when turned off. WidePane never runs on or accesses any other
+            website.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="s-sharing">
+        <h2 id="s-sharing">5. Third-Party Services &amp; Data Sharing</h2>
+        <p>
+          WidePane does not use any third-party analytics, advertising, tracking, or crash-reporting
+          services. Because the developer (<code>Fahrurrozy27</code>) never collects or receives any user
+          data, no user data is ever sold, rented, or shared with third parties (beyond Google Chrome's
+          built-in Chrome Sync service synchronizing your two preference flags when you choose to enable
+          Chrome Sync).
+        </p>
+      </section>
+
+      <section aria-labelledby="s-deletion">
+        <h2 id="s-deletion">6. Data Retention and Deletion</h2>
+        <p>
+          Your two preferences are retained in Chrome extension storage only for as long as WidePane
+          remains installed. You can delete them at any time by:
+        </p>
+        <ol>
+          <li>Uninstalling WidePane from <code>chrome://extensions</code>, which removes its stored extension data; or</li>
+          <li>Managing Chrome Sync by disabling Extensions sync in <code>chrome://settings/syncSetup</code> or clearing synced Chrome data in your Google Account.</li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="s-children">
+        <h2 id="s-children">7. Children's Privacy</h2>
+        <p>
+          WidePane does not knowingly collect any personal information from anyone, including children
+          under the age of 13.
+        </p>
+      </section>
+
+      <section aria-labelledby="s-source">
+        <h2 id="s-source">8. Open-Source Transparency</h2>
+        <p>
+          WidePane is open source. You can inspect the complete source code to verify these privacy
+          practices at
+          <a href="https://github.com/Fahrurrozy27/widepane" rel="noopener noreferrer">https://github.com/Fahrurrozy27/widepane</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="s-changes">
+        <h2 id="s-changes">9. Changes to This Policy</h2>
+        <p>
+          If WidePane's privacy practices ever change, this page will be updated with a revised
+          "Last updated" date and any material changes will be noted in the Chrome Web Store release
+          notes.
+        </p>
+      </section>
+
+      <section aria-labelledby="s-contact">
+        <h2 id="s-contact">10. Contact</h2>
+        <p>For privacy questions or feedback, please reach out via:</p>
+        <ul>
+          <li><strong>Publisher:</strong> <code>Fahrurrozy27</code></li>
+          <li><strong>Email:</strong> <a href="mailto:ilmifahrurrozynur@gmail.com">ilmifahrurrozynur@gmail.com</a></li>
+          <li>
+            <strong>Support &amp; Issues:</strong>
+            <a href="https://github.com/Fahrurrozy27/widepane/issues" rel="noopener noreferrer">https://github.com/Fahrurrozy27/widepane/issues</a>
+          </li>
+          <li>
+            <strong>Homepage:</strong>
+            <a href="https://github.com/Fahrurrozy27/widepane" rel="noopener noreferrer">https://github.com/Fahrurrozy27/widepane</a>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="doc-footer">
+      <p>
+        WidePane is an independent open-source project maintained by Fahrurrozy27 and is not affiliated
+        with, endorsed by, or sponsored by YouTube or Google.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

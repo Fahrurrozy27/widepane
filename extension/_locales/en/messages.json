@@ -1,0 +1,62 @@
+{
+  "extName": {
+    "message": "WidePane — Ultrawide Layout for YouTube",
+    "description": "Extension name shown in Chrome and the Chrome Web Store"
+  },
+  "extDescription": {
+    "message": "Watch YouTube videos, comments, live chat, and recommendations side by side in a calm 3-column layout built for ultrawide monitors.",
+    "description": "Extension summary shown in Chrome and the Chrome Web Store"
+  },
+  "brandShort": {
+    "message": "WidePane",
+    "description": "Short brand name shown in the toolbar popup header"
+  },
+  "toggleLayoutLabel": {
+    "message": "Ultrawide 3-column layout",
+    "description": "Primary switch label to enable or disable the ultrawide layout"
+  },
+  "toggleLayoutHint": {
+    "message": "Video, comments or live chat, and Up Next side by side",
+    "description": "Helper text under the primary switch"
+  },
+  "toggleContextLabel": {
+    "message": "Show recommendations column",
+    "description": "Secondary switch label to show or hide the right-side recommendations column"
+  },
+  "toggleContextHint": {
+    "message": "Up Next videos, playlists, and chapters on the right",
+    "description": "Helper text under the secondary switch"
+  },
+  "statusActive": {
+    "message": "Active on this tab",
+    "description": "Status line when the ultrawide layout is active on the current tab"
+  },
+  "statusViewport": {
+    "message": "Window too narrow — widen your browser window",
+    "description": "Status line when the browser window is below the ultrawide threshold"
+  },
+  "statusTheater": {
+    "message": "Theater or fullscreen mode: native layout",
+    "description": "Status line when YouTube theater or fullscreen mode is active"
+  },
+  "statusDisabled": {
+    "message": "Turned off",
+    "description": "Status line when the layout switch is turned off"
+  },
+  "statusUnsupported": {
+    "message": "Unsupported YouTube layout: using native view",
+    "description": "Status line when WidePane falls back to native YouTube layout"
+  },
+  "statusPending": {
+    "message": "Loading video…",
+    "description": "Status line while the watch page is still initializing"
+  },
+  "statusNone": {
+    "message": "Open a YouTube video",
+    "description": "Status line when the active tab is not a YouTube watch page"
+  },
+  "footerNote": {
+    "message": "Activates automatically on YouTube watch pages on ultrawide screens.",
+    "description": "Footer note explaining automatic activation"
+  }
+}
