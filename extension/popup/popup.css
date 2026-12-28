@@ -21,36 +21,36 @@ html, body { margin: 0; }
 
 body {
   inline-size: 300px;
-  padding: 16px;
+  padding: 10px 14px;
   background: var(--bg);
   color: var(--text);
-  font: 14px/20px Roboto, Arial, sans-serif;
+  font: 13.5px/18px Roboto, Arial, sans-serif;
 }
 
 .head {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-block-end: 12px;
+  padding-block-end: 8px;
   border-block-end: 1px solid var(--line);
 }
 
 .head h1 {
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 15px;
+  line-height: 20px;
   font-weight: 500;
 }
 
-.rows { padding-block: 0; }
+.rows { padding-block: 2px 0; }
 
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-block-size: 48px;
-  padding-block: 4px;
+  gap: 12px;
+  min-block-size: 38px;
+  padding-block: 3px;
   cursor: pointer;
 }
 
@@ -59,9 +59,9 @@ body {
   cursor: default;
 }
 
-.text { display: grid; }
-.label { font-size: 14px; line-height: 20px; }
-.hint { font-size: 12px; line-height: 16px; color: var(--text-2); }
+.text { display: grid; gap: 1px; }
+.label { font-size: 13.5px; line-height: 18px; }
+.hint { font-size: 11.5px; line-height: 14.5px; color: var(--text-2); }
 
 /* YouTube-like switch: 36x14 track, 20px thumb. */
 input[role="switch"] {
@@ -106,17 +106,18 @@ input[role="switch"]:focus-visible {
 }
 
 .status {
-  margin: 0;
-  padding-block: 4px 6px;
-  font-size: 12px;
-  line-height: 16px;
+  margin: 4px 0 0;
+  padding-block: 6px 8px;
+  border-block-start: 1px solid var(--line);
+  font-size: 11.5px;
+  line-height: 15px;
   color: var(--text-2);
 }
 
 .foot {
-  padding-block-start: 12px;
+  padding-block-start: 8px;
   border-block-start: 1px solid var(--line);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 11.5px;
+  line-height: 15px;
   color: var(--text-2);
 }

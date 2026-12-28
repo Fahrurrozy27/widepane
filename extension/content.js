@@ -454,8 +454,20 @@
   });
 
   // S2: the popup asks why the layout is (not) active in this tab. No extra permission needed.
+  // Single listener for both Watch and Shorts (reads shared isolated-world Shorts status) so
+  // two content scripts never race to call sendResponse.
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.uw !== 'status') return;
+    if (location.pathname === '/shorts' || location.pathname.startsWith('/shorts/')) {
+      const st = globalThis.__uwShortsStatus;
+      const sActive = Boolean(st?.active);
+      sendResponse({
+        active: sActive,
+        reason: sActive ? '' : (st?.reason || 'pending'),
+        mode: 'shorts',
+      });
+      return;
+    }
     sendResponse({ active, reason: active ? '' : lastReason, mode: root.getAttribute('data-uw-mode') });
   });
 

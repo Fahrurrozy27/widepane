@@ -29,7 +29,7 @@ async function runLocaleOnce(langFlag, { captureShots = false } = {}) {
     {
       const p = await browser.newPage();
       await p.goto(popupUrl);
-      await p.evaluate(() => chrome.storage.sync.set({ enabled: true, showContext: true }));
+      await p.evaluate(() => chrome.storage.sync.set({ enabled: true, showContext: true, enableShorts: true }));
       await p.close();
     }
 
@@ -65,6 +65,8 @@ async function runLocaleOnce(langFlag, { captureShots = false } = {}) {
     out.title = await pop.evaluate(() => document.title);
     out.statusWatch = await pop.$eval('#status', (e) => e.textContent.trim());
     out.text = await pop.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').trim());
+    out.hasShortsToggle = await pop.evaluate(() => Boolean(document.querySelector('#enableShorts[role="switch"]')));
+    out.statusBorderTop = await pop.$eval('#status', (e) => getComputedStyle(e).borderTopWidth);
     out.height = await pop.evaluate(() => Math.ceil(document.documentElement.getBoundingClientRect().height));
     if (captureShots) {
       await pop.screenshot({ path: path.join(qa, 'screenshots', 'popup-light.png'), fullPage: true });
@@ -78,7 +80,7 @@ async function runLocaleOnce(langFlag, { captureShots = false } = {}) {
       out.afterToggle = await pop.evaluate(() => chrome.storage.sync.get(null));
       out.statusWatchDark = await pop.$eval('#status', (e) => e.textContent.trim());
       await pop.screenshot({ path: path.join(qa, 'screenshots', 'popup-dark.png'), fullPage: true });
-      await pop.evaluate(() => chrome.storage.sync.set({ enabled: true, showContext: true }));
+      await pop.evaluate(() => chrome.storage.sync.set({ enabled: true, showContext: true, enableShorts: true }));
       await pop.close();
     }
 

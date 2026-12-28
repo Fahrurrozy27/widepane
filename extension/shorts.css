@@ -1,0 +1,924 @@
+/* =====================================================================
+   WidePane Shorts Studio (v1.2) - 3-column Golden Triptych for /shorts/*
+   Scoped under html[data-uw-shorts-active="true"] + ultrawide @media gate
+   + ytd-shorts:not([hidden]). Removing data-uw-shorts-active restores
+   native YouTube Shorts 100% instantaneously.
+   Colours: YouTube theme variables only (--yt-spec-* with --yt-sys-color-*
+   fallbacks). Photographic poster scrim overlays use #fff over dark scrim.
+   ===================================================================== */
+
+@property --uw-s-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --uw-s-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes uw-s-reveal-fade-start {
+  to { --uw-s-fade-start: var(--uw-s-fade-size); }
+}
+
+@keyframes uw-s-hide-fade-end {
+  from { --uw-s-fade-end: var(--uw-s-fade-size); }
+}
+
+@keyframes uw-s-show-shadow {
+  to { opacity: 1; }
+}
+
+@keyframes uw-s-fade-in {
+  from { opacity: 0; }
+}
+
+@media (min-width: 2300px) and (min-aspect-ratio: 2/1) {
+
+  /* ---------- document: zero page scroll only while ytd-shorts is visible ---------- */
+  html[data-uw-shorts-active="true"]:has(ytd-shorts:not([hidden])),
+  html[data-uw-shorts-active="true"]:has(ytd-shorts:not([hidden])) body {
+    overflow: hidden !important;
+    block-size: 100dvh !important;
+    max-block-size: 100dvh !important;
+  }
+
+  /* ---------- Left Guide width fallback (JS ResizeObserver refines --uw-s-canvas-w) ---------- */
+  html[data-uw-shorts-active="true"] ytd-app {
+    --uw-s-guide-w: 0px;
+  }
+  html[data-uw-shorts-active="true"] ytd-app[mini-guide-visible] {
+    --uw-s-guide-w: var(--ytd-mini-guide-width, 72px);
+  }
+  html[data-uw-shorts-active="true"] ytd-app[guide-persistent-and-visible] {
+    --uw-s-guide-w: var(--ytd-persistent-guide-width, 240px);
+  }
+
+  /* ---------- Golden Triptych tokens & layout root ---------- */
+  html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) {
+    /* YouTube theme tokens only (no literal UI chrome colours) */
+    --uw-c-bg:       var(--yt-spec-base-background, var(--yt-sys-color-baseline--base-background));
+    --uw-c-surface:  var(--yt-spec-raised-background, var(--yt-sys-color-baseline--surface-container));
+    --uw-c-chip:     var(--yt-spec-badge-chip-background, var(--yt-sys-color-baseline--additive-background));
+    --uw-c-line:     var(--yt-spec-10-percent-layer, var(--yt-sys-color-baseline--outline));
+    --uw-c-text-1:   var(--yt-spec-text-primary, var(--yt-sys-color-baseline--text-primary));
+    --uw-c-text-2:   var(--yt-spec-text-secondary, var(--yt-sys-color-baseline--text-secondary));
+    --uw-c-disabled: var(--yt-spec-text-disabled, var(--yt-sys-color-baseline--text-disabled));
+    --uw-c-cta:      var(--yt-spec-call-to-action, var(--yt-sys-color-baseline--call-to-action));
+
+    /* Golden Triptych geometry (design-spec-shorts.md 1.2) */
+    --uw-s-mast:        var(--ytd-toolbar-height, 56px);
+    --uw-s-pad-x:       24px;
+    --uw-s-pad-y:       20px; /* 20*2 + 56 = 96px, identical to native --ytd-shorts-player-height */
+    --uw-s-gap:         clamp(16px, 0.7vw, 24px);
+    --uw-s-col-top:     0px;  /* JS syncs exact player top offset inside ytd-shorts */
+    --uw-s-col-h:       calc(100dvh - var(--uw-s-mast) - 2 * var(--uw-s-pad-y));
+    --uw-s-rail-w:      60px; /* 12px gap + 48px Action Rail */
+
+    --uw-s-canvas-w:    calc(100dvw - var(--uw-s-guide-w)); /* refined by JS ResizeObserver */
+    --uw-s-inner-w:     calc(var(--uw-s-canvas-w) - 2 * var(--uw-s-pad-x) - 2 * var(--uw-s-gap));
+    /* Support 9:16, 3:4, 4:5, 1:1 seamlessly while guaranteeing >= 420px per wing */
+    --uw-s-video-w:     min(
+      var(--uw-s-player-w-measured, calc(var(--uw-s-col-h) * var(--ytd-shorts-player-ratio, 0.5625))),
+      calc(var(--uw-s-inner-w) - 840px - var(--uw-s-rail-w))
+    );
+    --uw-s-center-w:    calc(var(--uw-s-video-w) + var(--uw-s-rail-w));
+    --uw-s-wings-avail: calc(var(--uw-s-inner-w) - var(--uw-s-center-w));
+
+    /* Symmetric left & right wings (420..720px, matching Stage width) */
+    --uw-s-wing-w:      clamp(420px, var(--uw-s-center-w), min(720px, var(--uw-s-wings-avail) / 2));
+
+    --uw-s-studio-w:    calc(var(--uw-s-wing-w) * 2 + var(--uw-s-center-w) + 2 * var(--uw-s-gap));
+    --uw-s-origin-x:    max(var(--uw-s-pad-x), calc((var(--uw-s-canvas-w) - var(--uw-s-studio-w)) / 2));
+    --uw-s-left-x:      var(--uw-s-origin-x);
+    --uw-s-center-x:    calc(var(--uw-s-origin-x) + var(--uw-s-wing-w) + var(--uw-s-gap));
+    --uw-s-right-x:     calc(var(--uw-s-center-x) + var(--uw-s-center-w) + var(--uw-s-gap));
+
+    --anchored-panel-width: var(--uw-s-wing-w) !important;
+
+    position: relative !important;
+    block-size: calc(100dvh - var(--uw-s-mast) - 8px) !important;
+    max-block-size: calc(100dvh - var(--uw-s-mast) - 8px) !important;
+    overflow: clip !important;
+
+    /* ---------- Column 2: Center Stage + Action Rail (Variant A + B) ---------- */
+    & #shorts-container {
+      margin-inline-end: 0 !important;
+      margin-right: 0 !important;
+      inline-size: 100% !important;
+      max-inline-size: none !important;
+      block-size: 100% !important;
+    }
+
+    & #shorts-inner-container {
+      inline-size: 100% !important;
+      max-inline-size: none !important;
+    }
+
+    /* Visually hide native right-edge Up/Down rail without display:none so .click() still works */
+    & > :is(ytd-shorts-nav-buttons, div.navigation-container) {
+      position: absolute !important;
+      inset-inline-end: 0 !important;
+      inline-size: 1px !important;
+      block-size: 1px !important;
+      overflow: hidden !important;
+      clip-path: inset(50%) !important;
+      pointer-events: none !important;
+      opacity: 0 !important;
+    }
+
+    /* Neutralize YouTube's -264px watch-while shift & balance the +60px Action Rail by -30px.
+       NEVER touch .ytdShortsCarouselSlide transform! */
+    & :is(ytd-reel-video-renderer, ytd-reel-video-renderer-cow) {
+      left: 0 !important;
+      right: auto !important;
+      inset-inline-start: 0 !important;
+      inset-inline-end: auto !important;
+      translate: calc(var(--uw-s-rail-w) / -2) 0 !important;
+    }
+
+    /* Keep background slot posters centered on the -30px balanced video stage in BOTH panel-open and panel-closed states */
+    & :is(.reel-video-in-sequence-thumbnail, .ytdShortsCarouselThumbnail) {
+      left: 0 !important;
+      right: 0 !important;
+      inset-inline: 0 !important;
+      margin-inline: auto !important;
+      translate: calc(var(--uw-s-rail-w) / -2) 0 !important;
+    }
+
+    /* Prevent next Short's top sliver from peeking below the active player while preserving native scroll-snap */
+    & .reel-video-in-sequence-new {
+      margin-block-end: max(60px, calc(var(--uw-s-pad-y) * 3)) !important;
+    }
+
+    /* Clean 9:16 canvas: hide bottom metadata overlay visually so subtitles are 100% unobstructed,
+       while keeping top ytd-shorts-player-controls & bottom #scrubber untouched. */
+    & .ytReelPlayerOverlayViewModelMetadataContainer {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    /* Ambient glow stays strictly behind panels and never intercepts clicks */
+    & :is(#cinematic-shorts-scrim, #shorts-cinematic-container, #cinematic-container) {
+      pointer-events: none !important;
+      z-index: 0 !important;
+    }
+
+    /* ---------- Column 3: Anchored Engagement Panel (Comments / Audio Pivot / Desc) ---------- */
+    & #shorts-panel-container {
+      position: absolute !important;
+      inset: 0 !important;
+      inline-size: 100% !important;
+      block-size: 100% !important;
+      pointer-events: none !important;
+      z-index: 2 !important;
+    }
+
+    & #anchored-panel-scrim {
+      display: none !important;
+    }
+
+    /* Dock only when an engagement panel is expanded (immune to transient shorts-layout="3") */
+    & #anchored-panel:has(> ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]) {
+      position: absolute !important;
+      inset-inline-start: var(--uw-s-right-x) !important;
+      inset-inline-end: auto !important;
+      inset-block-start: var(--uw-s-col-top) !important;
+      inline-size: var(--uw-s-wing-w) !important;
+      block-size: var(--uw-s-col-h) !important;
+      max-block-size: var(--uw-s-col-h) !important;
+      transform: none !important;
+      margin: 0 !important;
+      border-radius: 12px !important;
+      border: 1px solid var(--uw-c-line) !important;
+      background: var(--uw-c-bg) !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+      pointer-events: auto !important;
+      z-index: 2 !important;
+    }
+
+    & #anchored-panel > ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"] {
+      inline-size: 100% !important;
+      block-size: 100% !important;
+      max-block-size: none !important;
+      border: 0 !important;
+    }
+
+    & #anchored-panel #content-text {
+      max-inline-size: 72ch;
+    }
+
+    & #anchored-panel :is(#content, #contents, ytd-section-list-renderer) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--uw-c-disabled) transparent;
+    }
+
+    /* Optional calm empty-state card in Column 3 when comments are disabled & no panel expanded */
+    & #uw-shorts-right-empty {
+      position: absolute;
+      inset-inline-start: var(--uw-s-right-x);
+      inset-block-start: var(--uw-s-col-top);
+      inline-size: var(--uw-s-wing-w);
+      block-size: var(--uw-s-col-h);
+      z-index: 2;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid var(--uw-c-line);
+      background: var(--uw-c-bg);
+      color: var(--uw-c-text-2);
+      font: 400 14px/20px Roboto, Arial, sans-serif;
+      text-align: center;
+      isolation: isolate;
+      animation: uw-s-fade-in var(--uw-s-fadein-dur, 150ms) ease-out;
+    }
+
+    /* Calm reopen bar at top of Column 3 when user explicitly closed Comments (X) */
+    & #uw-shorts-right-reopen {
+      position: absolute;
+      inset-inline-start: var(--uw-s-right-x);
+      inset-block-start: var(--uw-s-col-top);
+      inline-size: var(--uw-s-wing-w);
+      z-index: 2;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--uw-c-line);
+      background: var(--uw-c-bg);
+      color: var(--uw-c-text-2);
+      font: 400 13px/18px Roboto, Arial, sans-serif;
+      isolation: isolate;
+      animation: uw-s-fade-in var(--uw-s-fadein-dur, 150ms) ease-out;
+    }
+
+    & #uw-shorts-right-reopen .uw-s-reopen-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-inline-size: 0;
+      color: var(--uw-c-text-2);
+    }
+
+    & #uw-shorts-right-reopen .uw-s-reopen-btn {
+      flex: 0 0 auto;
+      block-size: 34px;
+      padding-inline: 14px;
+      border-radius: 17px;
+      border: 1px solid var(--uw-c-line);
+      background: var(--uw-c-chip);
+      color: var(--uw-c-text-1);
+      font: 500 13px/32px Roboto, Arial, sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    & #uw-shorts-right-reopen .uw-s-reopen-btn:hover {
+      background: var(--uw-c-surface);
+    }
+
+    & #uw-shorts-right-reopen .uw-s-reopen-btn:focus-visible {
+      outline: 2px solid var(--uw-c-cta);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Column 1: Description Card + Up Next & History Strip ---------- */
+    & #uw-shorts-left {
+      position: absolute;
+      inset-inline-start: var(--uw-s-left-x);
+      inset-block-start: var(--uw-s-col-top);
+      inline-size: var(--uw-s-wing-w);
+      block-size: var(--uw-s-col-h);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: transparent;
+      border: 0;
+      box-sizing: border-box;
+      color: var(--uw-c-text-1);
+      font-family: Roboto, Arial, sans-serif;
+      container: uw-s-left / inline-size;
+      isolation: isolate;
+      pointer-events: none;
+      animation: uw-s-fade-in var(--uw-s-fadein-dur, 150ms) ease-out;
+    }
+
+    /* Shared card surface for Description (1A) and Up Next & History Strip (1B) */
+    & #uw-shorts-left :is(.uw-s-story, .uw-s-filmstrip) {
+      background: var(--uw-c-bg);
+      border: 1px solid var(--uw-c-line);
+      border-radius: 12px;
+      box-sizing: border-box;
+      overflow: clip;
+      pointer-events: auto;
+    }
+
+    /* ----- 1A. Creator & Description Card (shrink-wraps short descriptions, scrolls on long) ----- */
+    & #uw-shorts-left .uw-s-story {
+      flex: 0 1 auto;
+      min-block-size: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    & #uw-shorts-left .uw-s-story-head {
+      flex: 0 0 auto;
+      padding: 16px 20px 14px;
+      border-block-end: 1px solid var(--uw-c-line);
+    }
+
+    & #uw-shorts-left .uw-s-creator {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-inline-size: 0;
+    }
+
+    & #uw-shorts-left .uw-s-avatar-wrap {
+      flex: 0 0 40px;
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--uw-c-chip);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--uw-c-text-2);
+      font: 600 15px/1 Roboto, Arial, sans-serif;
+      text-decoration: none;
+    }
+
+    & #uw-shorts-left .uw-s-avatar {
+      display: block;
+      inline-size: 40px;
+      block-size: 40px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    & #uw-shorts-left .uw-s-channel-meta {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    & #uw-shorts-left .uw-s-channel {
+      color: var(--uw-c-text-1);
+      font: 600 14px/20px Roboto, Arial, sans-serif;
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & #uw-shorts-left .uw-s-channel:hover,
+    & #uw-shorts-left .uw-s-channel:focus-visible {
+      text-decoration: underline;
+    }
+
+    & #uw-shorts-left .uw-s-handle {
+      color: var(--uw-c-text-2);
+      font: 400 12px/16px Roboto, Arial, sans-serif;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & #uw-shorts-left .uw-s-sub {
+      flex: 0 0 auto;
+      margin-inline-start: auto;
+      block-size: 36px;
+      padding-inline: 16px;
+      border: 0;
+      border-radius: 18px;
+      background: var(--uw-c-text-1);
+      color: var(--uw-c-bg);
+      font: 500 14px/36px Roboto, Arial, sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 120ms ease;
+    }
+
+    & #uw-shorts-left .uw-s-sub:hover {
+      opacity: 0.88;
+    }
+
+    & #uw-shorts-left .uw-s-sub[data-subscribed="true"] {
+      background: var(--uw-c-chip);
+      color: var(--uw-c-text-1);
+    }
+
+    & #uw-shorts-left .uw-s-sub:focus-visible {
+      outline: 2px solid var(--uw-c-cta);
+      outline-offset: 2px;
+    }
+
+    & #uw-shorts-left .uw-s-title {
+      margin: 12px 0 0;
+      font: 600 18px/26px Roboto, Arial, sans-serif;
+      color: var(--uw-c-text-1);
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    & #uw-shorts-left .uw-s-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-block-start: 10px;
+    }
+
+    & #uw-shorts-left .uw-s-chips:empty {
+      display: none;
+    }
+
+    & #uw-shorts-left .uw-s-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-inline-size: 100%;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--uw-c-chip);
+      color: var(--uw-c-text-2);
+      font: 500 12px/18px Roboto, Arial, sans-serif;
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-sizing: border-box;
+    }
+
+    & #uw-shorts-left a.uw-s-chip {
+      color: var(--uw-c-cta);
+    }
+
+    & #uw-shorts-left a.uw-s-chip:hover,
+    & #uw-shorts-left a.uw-s-chip:focus-visible {
+      text-decoration: underline;
+    }
+
+    & #uw-shorts-left .uw-s-chip[data-kind="sponsored"] {
+      color: var(--uw-c-text-1);
+      font-weight: 600;
+    }
+
+    /* Scrollable description body with Modern Web Guidance scroll-state shadows */
+    & #uw-shorts-left .uw-s-desc {
+      flex: 0 1 auto;
+      min-block-size: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--uw-c-disabled) transparent;
+      scrollbar-gutter: stable;
+      container-type: scroll-state;
+      position: relative;
+    }
+
+    & #uw-shorts-left .uw-s-desc::before,
+    & #uw-shorts-left .uw-s-desc::after {
+      content: "";
+      display: block;
+      position: sticky;
+      block-size: 18px;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 180ms ease;
+    }
+
+    & #uw-shorts-left .uw-s-desc::before {
+      inset-block-start: 0;
+      margin-block-end: -18px;
+      background: radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--uw-c-text-1) 20%, transparent), transparent);
+    }
+
+    & #uw-shorts-left .uw-s-desc::after {
+      inset-block-end: 0;
+      margin-block-start: -18px;
+      background: radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--uw-c-text-1) 20%, transparent), transparent);
+    }
+
+    & #uw-shorts-left .uw-s-desc-body {
+      padding: 14px 20px 18px;
+      max-inline-size: 65ch;
+      font: 400 14px/21px Roboto, Arial, sans-serif;
+      color: var(--uw-c-text-1);
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    & #uw-shorts-left .uw-s-desc-body a.uw-s-link {
+      color: var(--uw-c-cta);
+      text-decoration: none;
+    }
+
+    & #uw-shorts-left .uw-s-desc-body a.uw-s-link:hover,
+    & #uw-shorts-left .uw-s-desc-body a.uw-s-link:focus-visible {
+      text-decoration: underline;
+    }
+
+    & #uw-shorts-left .uw-s-desc-empty {
+      margin: 0;
+      color: var(--uw-c-text-2);
+      font: 400 13px/20px Roboto, Arial, sans-serif;
+    }
+
+    /* ----- 1B. Live Reel Filmstrip Card ----- */
+    & #uw-shorts-left .uw-s-filmstrip {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 16px;
+    }
+
+    & #uw-shorts-left .uw-s-fs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    & #uw-shorts-left .uw-s-fs-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+
+    & #uw-shorts-left .uw-s-fs-title {
+      margin: 0;
+      font: 600 13px/18px Roboto, Arial, sans-serif;
+      color: var(--uw-c-text-1);
+      white-space: nowrap;
+    }
+
+    & #uw-shorts-left .uw-s-fs-meta {
+      font: 400 12px/18px Roboto, Arial, sans-serif;
+      color: var(--uw-c-text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & #uw-shorts-left .uw-s-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    & #uw-shorts-left .uw-s-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 36px;
+      block-size: 36px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--uw-c-line);
+      background: var(--uw-c-chip);
+      color: var(--uw-c-text-1);
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    & #uw-shorts-left .uw-s-nav-btn:hover:not(:disabled) {
+      border-color: var(--uw-c-text-2);
+      background: var(--uw-c-surface);
+    }
+
+    & #uw-shorts-left .uw-s-nav-btn:focus-visible {
+      outline: 2px solid var(--uw-c-cta);
+      outline-offset: 2px;
+    }
+
+    & #uw-shorts-left .uw-s-nav-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    /* Horizontal Filmstrip Track with scroll-driven mask edge fades */
+    & #uw-shorts-left .uw-s-track {
+      --uw-s-card-w: 96px;
+      --uw-s-card-gap: 10px;
+      --uw-s-fade-size: 52px;
+      --uw-s-fade-dir: right;
+      --uw-s-fade-start-pos: 0;
+      --uw-s-fade-end-pos: 100%;
+
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: var(--uw-s-card-gap);
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: var(--uw-s-fade-size);
+      padding: 4px 6px 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--uw-c-disabled) transparent;
+
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to var(--uw-s-fade-dir), black, transparent) var(--uw-s-fade-start-pos) 0 / var(--uw-s-fade-start) 100% no-repeat no-clip,
+        linear-gradient(to var(--uw-s-fade-dir), transparent, black) var(--uw-s-fade-end-pos) 0 / var(--uw-s-fade-end) 100% no-repeat no-clip;
+      animation: uw-s-reveal-fade-start linear both, uw-s-hide-fade-end linear both;
+      animation-timeline: scroll(self inline), scroll(self inline);
+      animation-range: 0 var(--uw-s-fade-size), calc(100% - var(--uw-s-fade-size)) 100%;
+    }
+
+    & #uw-shorts-left .uw-s-track:dir(rtl) {
+      --uw-s-fade-dir: left;
+      --uw-s-fade-start-pos: 100%;
+      --uw-s-fade-end-pos: 0;
+    }
+
+    & #uw-shorts-left .uw-s-card {
+      position: relative;
+      flex: 0 0 var(--uw-s-card-w);
+      inline-size: var(--uw-s-card-w);
+      aspect-ratio: 9 / 16;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--uw-c-surface);
+      box-shadow: inset 0 0 0 1px var(--uw-c-line);
+      cursor: pointer;
+      scroll-snap-align: start;
+      text-align: start;
+      transition: transform 140ms ease-out, opacity 140ms ease-out;
+    }
+
+    /* Crisp inset hairline above dark/black poster frames */
+    & #uw-shorts-left .uw-s-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--uw-c-line);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Subtle play-triangle watermark behind poster image (visible when poster is loading/dark) */
+    & #uw-shorts-left .uw-s-card-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--uw-c-text-2);
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    & #uw-shorts-left .uw-s-card[data-state="prev"] {
+      opacity: 0.8;
+    }
+
+    & #uw-shorts-left .uw-s-card[data-state="next"] {
+      opacity: 0.94;
+    }
+
+    & #uw-shorts-left .uw-s-card[data-state="active"] {
+      opacity: 1;
+      outline: 2px solid var(--uw-c-cta);
+      outline-offset: 2px;
+      cursor: default;
+    }
+
+    & #uw-shorts-left .uw-s-card:not([data-state="active"]):hover,
+    & #uw-shorts-left .uw-s-card:not([data-state="active"]):focus-visible {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    & #uw-shorts-left .uw-s-card:focus-visible {
+      outline: 2px solid var(--uw-c-cta);
+      outline-offset: 2px;
+    }
+
+    & #uw-shorts-left .uw-s-card-img {
+      position: relative;
+      z-index: 1;
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    /* Photographic poster badges & bottom scrim (white text strictly over dark poster scrim) */
+    & #uw-shorts-left .uw-s-badge {
+      position: absolute;
+      inset-block-start: 6px;
+      inset-inline-start: 6px;
+      z-index: 2;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgb(0 0 0 / 0.68);
+      color: #fff;
+      font: 600 10px/13px Roboto, Arial, sans-serif;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    & #uw-shorts-left .uw-s-card[data-state="active"] .uw-s-badge {
+      background: var(--uw-c-cta);
+      color: var(--uw-c-bg);
+      font-weight: 700;
+    }
+
+    & #uw-shorts-left .uw-s-card-play {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 140ms ease-out;
+    }
+
+    & #uw-shorts-left .uw-s-card-play-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 28px;
+      block-size: 28px;
+      border-radius: 50%;
+      background: rgb(0 0 0 / 0.62);
+      color: #fff;
+    }
+
+    & #uw-shorts-left .uw-s-card:not([data-state="active"]):is(:hover, :focus-visible) .uw-s-card-play {
+      opacity: 1;
+    }
+
+    & #uw-shorts-left .uw-s-card-cap {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      z-index: 2;
+      padding: 22px 6px 6px;
+      background: linear-gradient(to top, rgb(0 0 0 / 0.84), rgb(0 0 0 / 0.36) 58%, transparent);
+      color: #fff;
+      font: 500 11px/14px Roboto, Arial, sans-serif;
+      pointer-events: none;
+    }
+
+    & #uw-shorts-left .uw-s-card-cap-text {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    /* Quiet Keyboard Shortcuts Bar */
+    & #uw-shorts-left .uw-s-keys {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      font: 400 12px/18px Roboto, Arial, sans-serif;
+      color: var(--uw-c-text-2);
+    }
+
+    & #uw-shorts-left .uw-s-key-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    & #uw-shorts-left .uw-s-keys kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid var(--uw-c-line);
+      border-radius: 4px;
+      background: var(--uw-c-chip);
+      color: var(--uw-c-text-1);
+      font: 500 11px/15px Roboto, Arial, sans-serif;
+    }
+  }
+
+  /* Variant-specific #shorts-container overflow safety (preserve native vertical scroll/clip) */
+  html[data-uw-shorts-active="true"][data-uw-shorts-variant="a"] ytd-shorts:not([hidden]) #shorts-container {
+    overflow-x: hidden !important;
+  }
+  html[data-uw-shorts-active="true"][data-uw-shorts-variant="b"] ytd-shorts:not([hidden]) #shorts-container {
+    overflow: clip !important;
+  }
+
+  /* Scroll-state shadow queries on Story description body (exact specificity match) */
+  @container scroll-state(scrollable: block-start) {
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-desc::before {
+      opacity: 1;
+    }
+  }
+
+  @container scroll-state(scrollable: block-end) {
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-desc::after {
+      opacity: 1;
+    }
+  }
+
+  @supports not (container-type: scroll-state) {
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-desc::before,
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-desc::after {
+      animation: uw-s-show-shadow linear both;
+      animation-timeline: scroll();
+    }
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-desc::before {
+      animation-range: 0 24px;
+    }
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-desc::after {
+      animation-direction: reverse;
+      animation-range: calc(100% - 24px) 100%;
+    }
+  }
+
+  /* Responsive Filmstrip card sizing: narrow wing (< 600px) — no !important so max-height overrides cleanly */
+  @container uw-s-left (inline-size < 600px) {
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-track {
+      --uw-s-card-w: 80px;
+      --uw-s-card-gap: 8px;
+      --uw-s-fade-size: 40px;
+    }
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-story-head {
+      padding: 14px 16px 12px;
+    }
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-desc-body {
+      padding: 12px 16px 16px;
+    }
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-title {
+      font-size: 16px;
+      line-height: 23px;
+    }
+  }
+
+  /* Compact viewport height (e.g. 2560x950) keeps Description body generously tall & cards at 76x135px */
+  @media (max-height: 980px) {
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left {
+      gap: 10px;
+    }
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-track {
+      --uw-s-card-w: 76px;
+      --uw-s-card-gap: 8px;
+      --uw-s-fade-size: 38px;
+    }
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-filmstrip {
+      padding: 10px 14px;
+      gap: 8px;
+    }
+    html[data-uw-shorts-active="true"] ytd-shorts:not([hidden]) #uw-shorts-left .uw-s-title {
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+    }
+  }
+}
+
+/* Reduced motion: disable entrance fade and hover card scale */
+@media (prefers-reduced-motion: reduce) {
+  html[data-uw-shorts-active="true"] #uw-shorts-left,
+  html[data-uw-shorts-active="true"] #uw-shorts-right-empty,
+  html[data-uw-shorts-active="true"] #uw-shorts-right-reopen {
+    --uw-s-fadein-dur: 0s;
+  }
+  html[data-uw-shorts-active="true"] #uw-shorts-left * {
+    transition-duration: 0ms !important;
+  }
+  html[data-uw-shorts-active="true"] #uw-shorts-left .uw-s-card:not([data-state="active"]):is(:hover, :focus-visible) {
+    transform: none !important;
+  }
+}

@@ -8,6 +8,7 @@
 //   store-assets/screenshot-2-before-after.png        1280x800  (24-bit RGB PNG, opaque)
 //   store-assets/screenshot-3-livestream.png          1280x800  (24-bit RGB PNG, opaque)
 //   store-assets/screenshot-4-light-and-controls.png  1280x800  (24-bit RGB PNG, opaque)
+//   store-assets/screenshot-5-shorts.png              1280x800  (24-bit RGB PNG, opaque)
 //   store-assets/promo-small-440x280.png               440x280  (24-bit RGB PNG, opaque)
 //   store-assets/icon-proposal-128.png                 128x128  (32-bit RGBA PNG, 16px transparent margin)
 
@@ -1003,8 +1004,8 @@ function htmlScreenshot4(lightImg, popupLightImg) {
         <span class="sep">·</span>
         <span class="tag">DARK &amp; LIGHT NATIVE</span>
       </div>
-      <h1>Matches Dark &amp; Light themes. <span class="accent">Two simple toggles.</span></h1>
-      <div class="sub">Follows YouTube’s native theme automatically. Switch Widescreen or Focus Mode instantly — no page reload.</div>
+      <h1>Matches Dark &amp; Light themes. <span class="accent">Three simple toggles.</span></h1>
+      <div class="sub">Follows YouTube’s native theme automatically. Toggle Watch, Focus Mode, or Shorts instantly — no page reload.</div>
     </div>
 
     <div class="stage-wrap">
@@ -1019,15 +1020,146 @@ function htmlScreenshot4(lightImg, popupLightImg) {
         </div>
         <div class="popup-caret"></div>
         <div class="popup-float">
-          <img src="${popupLightImg}" alt="${esc(BRAND)} extension popup with two toggles" />
+          <img src="${popupLightImg}" alt="${esc(BRAND)} extension popup with three toggles" />
         </div>
       </div>
     </div>
 
     <div class="pills">
       <div class="pill"><span class="pdot p1"></span>Native Dark &amp; Light colors</div>
-      <div class="pill"><span class="pdot p2"></span>Focus Mode widens comments</div>
+      <div class="pill"><span class="pdot p2"></span>Focus Mode &amp; Shorts toggle</div>
       <div class="pill"><span class="pdot p3"></span>Instant On / Off, zero reload</div>
+    </div>
+  </body></html>`;
+}
+
+function htmlScreenshot5(shortsImg) {
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+    ${BASE_CSS}
+    body {
+      ${DARK_STUDIO_BG}
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 46px 32px;
+    }
+    ${DARK_GRID_OVERLAY}
+    ${browserBezelCss('dark')}
+    .header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px 5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #E2E8F0;
+    }
+    .eyebrow .sep { color: rgba(255,255,255,0.28); }
+    .eyebrow .tag { color: #FF5C7A; letter-spacing: 0.08em; font-size: 11px; }
+    h1 {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.032em;
+      color: #FFFFFF;
+    }
+    h1 .accent {
+      background: linear-gradient(95deg, #FF4D6D 0%, #FF8599 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub {
+      font-size: 16.5px;
+      font-weight: 450;
+      color: #94A3B8;
+      letter-spacing: -0.005em;
+    }
+    .stage-wrap {
+      position: relative;
+      z-index: 1;
+      width: 1188px;
+    }
+    .browser img.shot {
+      width: 100%;
+      height: auto;
+    }
+    .pills {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 18px 9px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #F1F5F9;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .n1 { background: rgba(255, 45, 85, 0.22); color: #FF6B86; border: 1px solid rgba(255, 45, 85, 0.42); }
+    .n2 { background: rgba(248, 250, 252, 0.14); color: #F8FAFC; border: 1px solid rgba(248, 250, 252, 0.26); }
+    .n3 { background: rgba(148, 163, 184, 0.16); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.30); }
+  </style></head><body>
+    <div class="bg-grid"></div>
+    <div class="header">
+      <div class="eyebrow">
+        ${iconGlyphSvg(18, 's5a')}
+        <span>${esc(BRAND)}</span>
+        <span class="sep">·</span>
+        <span class="tag">SHORTS · 3440×1440 ULTRAWIDE</span>
+      </div>
+      <h1>YouTube <span class="accent">Shorts</span>, built for Ultrawide</h1>
+      <div class="sub">Clean centered video, full description &amp; history strip on the left, live comments on the right.</div>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="browser">
+        <div class="browser-bar">
+          <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="url-pill">youtube.com/shorts</div>
+          <div class="toolbar-right"><div class="ext-btn">${iconGlyphSvg(15, 's5b')}</div></div>
+        </div>
+        <img class="shot" src="${shortsImg}" alt="${esc(BRAND)} 3-column ultrawide Shorts layout on 3440x1440" />
+      </div>
+    </div>
+
+    <div class="pills">
+      <div class="pill"><span class="num n1">1</span>Zero subtitle overlap</div>
+      <div class="pill"><span class="num n2">2</span>Up next &amp; history strip</div>
+      <div class="pill"><span class="num n3">3</span>Always-open comments</div>
     </div>
   </body></html>`;
 }
@@ -1217,6 +1349,7 @@ async function main() {
   const liveImg = loadDataUrl('live-3440.png');
   const lightImg = loadDataUrl('vod-3440-light.png');
   const popupLightImg = loadDataUrl('popup-light.png');
+  const shortsImg = loadDataUrl('shorts-3440.png');
 
   const jobs = [
     {
@@ -1246,6 +1379,13 @@ async function main() {
       height: 800,
       opaque: true,
       html: htmlScreenshot4(lightImg, popupLightImg),
+    },
+    {
+      file: 'screenshot-5-shorts.png',
+      width: 1280,
+      height: 800,
+      opaque: true,
+      html: htmlScreenshot5(shortsImg),
     },
     {
       file: 'promo-small-440x280.png',

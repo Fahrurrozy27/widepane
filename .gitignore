@@ -16,6 +16,11 @@ qa/metrics.json
 qa/check-report.json
 qa/popup-metrics.json
 qa/qc-check-final.log
+qa/shorts-metrics.json
+qa/shorts-check-report.json
+qa/shorts-dom-probe.json
+qa/qc-shorts-extra-report.json
+qa/qc-shorts-followup-report.json
 qa/screenshots/
 
 # OS metadata

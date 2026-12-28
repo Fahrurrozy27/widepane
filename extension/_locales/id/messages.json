@@ -4,7 +4,7 @@
     "description": "Nama ekstensi di Chrome dan Chrome Web Store"
   },
   "extDescription": {
-    "message": "Tonton video YouTube, komentar, live chat, dan rekomendasi berdampingan dalam tata letak 3 kolom rapi untuk monitor ultrawide.",
+    "message": "Tonton video dan Shorts YouTube berdampingan dengan komentar, live chat, dan deskripsi dalam tata letak ultrawide.",
     "description": "Ringkasan ekstensi di Chrome dan Chrome Web Store"
   },
   "brandShort": {
@@ -16,7 +16,7 @@
     "description": "Label sakelar utama untuk menyalakan atau mematikan tata letak layar lebar"
   },
   "toggleLayoutHint": {
-    "message": "Video, komentar, dan video berikutnya berdampingan",
+    "message": "Video, komentar, dan panel samping berdampingan",
     "description": "Teks bantuan di bawah sakelar utama"
   },
   "toggleContextLabel": {
@@ -24,8 +24,16 @@
     "description": "Label sakelar kedua untuk menampilkan atau menyembunyikan kolom rekomendasi kanan"
   },
   "toggleContextHint": {
-    "message": "Video berikutnya, playlist, dan bab video di kolom kanan",
+    "message": "Video berikutnya, playlist, dan bab di halaman tonton",
     "description": "Teks bantuan di bawah sakelar kedua"
+  },
+  "toggleShortsLabel": {
+    "message": "Tata letak Shorts lebar",
+    "description": "Label sakelar ketiga untuk menyalakan atau mematikan tata letak Shorts lebar"
+  },
+  "toggleShortsHint": {
+    "message": "Deskripsi, strip antrean, dan komentar di samping Shorts",
+    "description": "Teks bantuan di bawah sakelar tata letak Shorts lebar"
   },
   "statusActive": {
     "message": "Aktif di tab ini",
@@ -43,6 +51,10 @@
     "message": "Dimatikan",
     "description": "Baris status saat sakelar tata letak dimatikan"
   },
+  "statusShortsDisabled": {
+    "message": "Tata letak Shorts lebar dimatikan",
+    "description": "Baris status saat sakelar tata letak Shorts lebar dimatikan di halaman Shorts"
+  },
   "statusUnsupported": {
     "message": "Tampilan YouTube ini belum didukung: tampilan asli",
     "description": "Baris status saat WidePane memakai tampilan asli YouTube"
@@ -52,11 +64,79 @@
     "description": "Baris status saat halaman video sedang dimuat"
   },
   "statusNone": {
-    "message": "Buka sebuah video YouTube",
-    "description": "Baris status saat tab aktif bukan halaman video YouTube"
+    "message": "Buka video atau Shorts di YouTube",
+    "description": "Baris status saat tab aktif bukan halaman video atau Shorts YouTube"
   },
   "footerNote": {
-    "message": "Berlaku otomatis di halaman video saat jendela browser selebar monitor ultrawide.",
+    "message": "Aktif otomatis di halaman video dan Shorts saat jendela selebar monitor ultrawide.",
     "description": "Catatan kaki tentang aktivasi otomatis"
+  },
+  "shortsFilmstripTitle": {
+    "message": "Riwayat & berikutnya",
+    "description": "Judul untuk strip antrean dan riwayat tontonan Shorts"
+  },
+  "shortsNoDescription": {
+    "message": "Tidak ada deskripsi tambahan",
+    "description": "Teks pengganti saat Shorts tidak memiliki deskripsi"
+  },
+  "shortsCommentsOff": {
+    "message": "Komentar dinonaktifkan untuk Shorts ini.",
+    "description": "Pesan kosong saat komentar dimatikan pada sebuah Shorts"
+  },
+  "shortsCommentsHidden": {
+    "message": "Komentar disembunyikan",
+    "description": "Label status di kolom kanan saat pengguna menutup panel komentar"
+  },
+  "shortsShowComments": {
+    "message": "Tampilkan komentar",
+    "description": "Label tombol untuk membuka kembali komentar setelah ditutup"
+  },
+  "shortsSponsored": {
+    "message": "Bersponsor",
+    "description": "Label lencana untuk Shorts promosi atau iklan"
+  },
+  "shortsPrevLabel": {
+    "message": "Shorts sebelumnya (↑)",
+    "description": "Label aksesibilitas tombol Shorts sebelumnya"
+  },
+  "shortsNextLabel": {
+    "message": "Shorts berikutnya (↓)",
+    "description": "Label aksesibilitas tombol Shorts berikutnya"
+  },
+  "shortsUpNext": {
+    "message": "Berikutnya",
+    "description": "Label aksesibilitas untuk kartu Shorts berikutnya"
+  },
+  "shortsPrevious": {
+    "message": "Sebelumnya",
+    "description": "Label aksesibilitas untuk kartu Shorts sebelumnya"
+  },
+  "shortsNowBadge": {
+    "message": "AKTIF",
+    "description": "Lencana singkat pada kartu Shorts yang sedang diputar"
+  },
+  "shortsWatchedLabel": {
+    "message": "Ditonton",
+    "description": "Awalan jumlah Shorts yang telah ditonton di sesi ini"
+  },
+  "shortsWatchedCount": {
+    "message": "ditonton",
+    "description": "Akhiran jumlah Shorts yang telah ditonton di sesi ini"
+  },
+  "shortsKeyNav": {
+    "message": "Navigasi",
+    "description": "Label pintasan panah atas dan bawah"
+  },
+  "shortsKeyPause": {
+    "message": "Jeda",
+    "description": "Label pintasan tombol Spasi"
+  },
+  "shortsKeyMute": {
+    "message": "Bisukan",
+    "description": "Label pintasan tombol M"
+  },
+  "shortsKeyCaptions": {
+    "message": "Teks",
+    "description": "Label pintasan tombol C"
   }
 }

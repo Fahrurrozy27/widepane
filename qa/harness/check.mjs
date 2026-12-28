@@ -357,10 +357,10 @@ for (const [name, r] of Object.entries(M)) {
   check('static', 'M8', 'extension/** saved as UTF-8 without BOM', !bom.length, bom.map((f) => path.relative(extDir, f)).join(', ') || `${textFiles.length} files`);
   check('static', 'M8', 'no mojibake (â€ / Â) in extension/**', !moji.length, moji.map((f) => path.relative(extDir, f)).join(', ') || 'clean');
   const manifest = JSON.parse(read('manifest.json').toString('utf8'));
-  check('static', 'S2', 'manifest permissions=["storage"], version=1.1.0, default_locale="en", minimum_chrome_version="123"',
+  check('static', 'S2', 'manifest permissions=["storage"], version=1.2.0, default_locale="en", minimum_chrome_version="123"',
     JSON.stringify(manifest.permissions) === '["storage"]' &&
     !manifest.host_permissions &&
-    manifest.version === '1.1.0' &&
+    manifest.version === '1.2.0' &&
     manifest.default_locale === 'en' &&
     manifest.minimum_chrome_version === '123' &&
     manifest.name === '__MSG_extName__' &&
@@ -395,22 +395,24 @@ for (const [name, r] of Object.entries(M)) {
   if (P) {
     const enP = P.en || P;
     check('popup', 'S2', 'EN watch tab (3440x1300) -> "Active on this tab"', enP.statusWatch === 'Active on this tab', `status="${enP.statusWatch}"`);
-    check('popup', 'S2', 'EN non-YouTube tab -> "Open a YouTube video"', enP.statusOther === 'Open a YouTube video', `status="${enP.statusOther}"`);
+    check('popup', 'S2', 'EN non-YouTube tab -> "Open a YouTube video or Short"', enP.statusOther === 'Open a YouTube video or Short', `status="${enP.statusOther}"`);
     check('popup', 'S2', 'EN popup console: 0 errors', !(enP.errors || []).length, (enP.errors || []).join(' | '));
-    check('popup', 'M7', 'EN popup labels in plain language (WidePane)',
-      /WidePane/.test(enP.text) && /Ultrawide 3-column layout/.test(enP.text) && /Show recommendations column/.test(enP.text),
-      enP.text?.slice(0, 160));
-    check('popup', 'M7', 'EN popup height <= 260px', enP.height <= 260, `height=${enP.height}`);
+    check('popup', 'M7', 'EN popup labels in plain language (WidePane, 3 toggles, zero jargon)',
+      /WidePane/.test(enP.text) && /Ultrawide layout/.test(enP.text) && /Show recommendations column/.test(enP.text) && /Shorts wide layout/.test(enP.text) && !/Reel Filmstrip|\bStory\b/i.test(enP.text),
+      enP.text?.slice(0, 220));
+    check('popup', 'M7', 'EN popup has 3rd toggle #enableShorts', enP.hasShortsToggle === true, `hasShortsToggle=${enP.hasShortsToggle}`);
+    check('popup', 'M7', 'EN popup height <= 290px', enP.height <= 290, `height=${enP.height}`);
 
     const idP = P.id;
     if (idP) {
       check('popup', 'I18N', 'ID watch tab (3440x1300) -> "Aktif di tab ini"', idP.statusWatch === 'Aktif di tab ini', `status="${idP.statusWatch}" uiLang=${idP.uiLang}`);
-      check('popup', 'I18N', 'ID non-YouTube tab -> "Buka sebuah video YouTube"', idP.statusOther === 'Buka sebuah video YouTube', `status="${idP.statusOther}"`);
+      check('popup', 'I18N', 'ID non-YouTube tab -> "Buka video atau Shorts di YouTube"', idP.statusOther === 'Buka video atau Shorts di YouTube', `status="${idP.statusOther}"`);
       check('popup', 'I18N', 'ID popup console: 0 errors', !(idP.errors || []).length, (idP.errors || []).join(' | '));
-      check('popup', 'I18N', 'ID popup labels in Bahasa Indonesia (WidePane)',
-        /WidePane/.test(idP.text) && /Tata letak layar lebar/.test(idP.text) && /Tampilkan kolom rekomendasi/.test(idP.text),
-        idP.text?.slice(0, 160));
-      check('popup', 'I18N', 'ID popup height <= 260px', idP.height <= 260, `height=${idP.height}`);
+      check('popup', 'I18N', 'ID popup labels in Bahasa Indonesia (WidePane, 3 toggles, zero jargon)',
+        /WidePane/.test(idP.text) && /Tata letak layar lebar/.test(idP.text) && /Tampilkan kolom rekomendasi/.test(idP.text) && /Tata letak Shorts lebar/.test(idP.text) && !/Reel Filmstrip|Shorts Studio/i.test(idP.text),
+        idP.text?.slice(0, 220));
+      check('popup', 'I18N', 'ID popup has 3rd toggle #enableShorts', idP.hasShortsToggle === true, `hasShortsToggle=${idP.hasShortsToggle}`);
+      check('popup', 'I18N', 'ID popup height <= 290px', idP.height <= 290, `height=${idP.height}`);
     } else {
       check('popup', 'I18N', 'ID locale check ran (qa/popup-metrics.json.id)', false, 'run: node popup-shot.mjs');
     }

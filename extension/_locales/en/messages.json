@@ -4,7 +4,7 @@
     "description": "Extension name shown in Chrome and the Chrome Web Store"
   },
   "extDescription": {
-    "message": "Watch YouTube videos, comments, live chat, and recommendations side by side in a calm 3-column layout built for ultrawide monitors.",
+    "message": "Watch YouTube videos and Shorts side by side with comments, live chat, and descriptions in a calm ultrawide layout.",
     "description": "Extension summary shown in Chrome and the Chrome Web Store"
   },
   "brandShort": {
@@ -12,20 +12,28 @@
     "description": "Short brand name shown in the toolbar popup header"
   },
   "toggleLayoutLabel": {
-    "message": "Ultrawide 3-column layout",
+    "message": "Ultrawide layout",
     "description": "Primary switch label to enable or disable the ultrawide layout"
   },
   "toggleLayoutHint": {
-    "message": "Video, comments or live chat, and Up Next side by side",
+    "message": "Videos, comments, and side panels side by side",
     "description": "Helper text under the primary switch"
   },
   "toggleContextLabel": {
     "message": "Show recommendations column",
-    "description": "Secondary switch label to show or hide the right-side recommendations column"
+    "description": "Secondary switch label to show or hide the right-side recommendations column on Watch"
   },
   "toggleContextHint": {
-    "message": "Up Next videos, playlists, and chapters on the right",
-    "description": "Helper text under the secondary switch"
+    "message": "Up Next videos, playlists, and chapters on Watch",
+    "description": "Helper text under the recommendations switch"
+  },
+  "toggleShortsLabel": {
+    "message": "Shorts wide layout",
+    "description": "Third switch label to enable or disable the 3-column Shorts wide layout"
+  },
+  "toggleShortsHint": {
+    "message": "Description, queue strip, and comments beside Shorts",
+    "description": "Helper text under the Shorts wide layout switch"
   },
   "statusActive": {
     "message": "Active on this tab",
@@ -43,20 +51,92 @@
     "message": "Turned off",
     "description": "Status line when the layout switch is turned off"
   },
+  "statusShortsDisabled": {
+    "message": "Shorts wide layout turned off",
+    "description": "Status line when the Shorts wide layout switch is turned off on a Shorts page"
+  },
   "statusUnsupported": {
     "message": "Unsupported YouTube layout: using native view",
     "description": "Status line when WidePane falls back to native YouTube layout"
   },
   "statusPending": {
     "message": "Loading video…",
-    "description": "Status line while the watch page is still initializing"
+    "description": "Status line while the YouTube page is still initializing"
   },
   "statusNone": {
-    "message": "Open a YouTube video",
-    "description": "Status line when the active tab is not a YouTube watch page"
+    "message": "Open a YouTube video or Short",
+    "description": "Status line when the active tab is not a YouTube watch or Shorts page"
   },
   "footerNote": {
-    "message": "Activates automatically on YouTube watch pages on ultrawide screens.",
+    "message": "Activates automatically on YouTube Watch and Shorts on ultrawide screens.",
     "description": "Footer note explaining automatic activation"
+  },
+  "shortsFilmstripTitle": {
+    "message": "Up next & history",
+    "description": "Heading for the queue and session history strip beside Shorts"
+  },
+  "shortsNoDescription": {
+    "message": "No additional description",
+    "description": "Placeholder text when a Short has no description body"
+  },
+  "shortsCommentsOff": {
+    "message": "Comments are turned off for this Short.",
+    "description": "Empty-state message shown when comments are disabled on a Short"
+  },
+  "shortsCommentsHidden": {
+    "message": "Comments hidden",
+    "description": "Status label shown in the right column when the user closes comments"
+  },
+  "shortsShowComments": {
+    "message": "Show comments",
+    "description": "Button label to reopen comments after the user closed them"
+  },
+  "shortsSponsored": {
+    "message": "Sponsored",
+    "description": "Badge label for promoted or ad Shorts"
+  },
+  "shortsPrevLabel": {
+    "message": "Previous Short (↑)",
+    "description": "Accessible label for the previous Short button"
+  },
+  "shortsNextLabel": {
+    "message": "Next Short (↓)",
+    "description": "Accessible label for the next Short button"
+  },
+  "shortsUpNext": {
+    "message": "Up next",
+    "description": "Accessible fallback label for an upcoming Short card"
+  },
+  "shortsPrevious": {
+    "message": "Previous",
+    "description": "Accessible fallback label for a previous Short card"
+  },
+  "shortsNowBadge": {
+    "message": "NOW",
+    "description": "Short badge on the currently playing card"
+  },
+  "shortsWatchedLabel": {
+    "message": "Watched",
+    "description": "Short prefix for the number of Shorts visited in the current session"
+  },
+  "shortsWatchedCount": {
+    "message": "watched",
+    "description": "Short suffix for the number of Shorts visited in the current session"
+  },
+  "shortsKeyNav": {
+    "message": "Navigate",
+    "description": "Keyboard shortcut hint label for up and down arrows"
+  },
+  "shortsKeyPause": {
+    "message": "Pause",
+    "description": "Keyboard shortcut hint label for Space"
+  },
+  "shortsKeyMute": {
+    "message": "Mute",
+    "description": "Keyboard shortcut hint label for M"
+  },
+  "shortsKeyCaptions": {
+    "message": "Captions",
+    "description": "Keyboard shortcut hint label for C"
   }
 }

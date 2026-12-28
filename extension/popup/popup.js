@@ -1,7 +1,8 @@
-// WidePane popup: two switches persisted in chrome.storage.sync + one localized status line (S2).
-const DEFAULTS = { enabled: true, showContext: true };
+// WidePane popup: three switches persisted in chrome.storage.sync + one localized status line.
+const DEFAULTS = { enabled: true, showContext: true, enableShorts: true };
 const enabledEl = document.getElementById('enabled');
 const contextEl = document.getElementById('recs');
+const shortsEl = document.getElementById('enableShorts');
 const statusEl = document.getElementById('status');
 
 function t(key, fallback = '') {
@@ -32,17 +33,21 @@ const STATUS = {
   theater: t('statusTheater', 'Theater or fullscreen mode: native layout'),
   fullscreen: t('statusTheater', 'Theater or fullscreen mode: native layout'),
   disabled: t('statusDisabled', 'Turned off'),
+  'shorts-disabled': t('statusShortsDisabled', 'Shorts wide layout turned off'),
   'unsupported-layout': t('statusUnsupported', 'Unsupported YouTube layout: using native view'),
   geometry: t('statusUnsupported', 'Unsupported YouTube layout: using native view'),
   missing: t('statusUnsupported', 'Unsupported YouTube layout: using native view'),
   pending: t('statusPending', 'Loading video…'),
-  none: t('statusNone', 'Open a YouTube video'),
+  none: t('statusNone', 'Open a YouTube video or Short'),
 };
 
 function render(s) {
-  enabledEl.checked = s.enabled;
-  contextEl.checked = s.showContext;
-  contextEl.disabled = !s.enabled;
+  const on = s.enabled !== false;
+  enabledEl.checked = on;
+  contextEl.checked = s.showContext !== false;
+  contextEl.disabled = !on;
+  shortsEl.checked = s.enableShorts !== false;
+  shortsEl.disabled = !on;
 }
 
 // The tab the popup belongs to. In the real toolbar popup getCurrent() is undefined and the
@@ -87,13 +92,16 @@ async function save(patch) {
 }
 
 enabledEl.addEventListener('change', () => {
-  contextEl.disabled = !enabledEl.checked;
-  save({ enabled: enabledEl.checked });
+  const on = enabledEl.checked;
+  contextEl.disabled = !on;
+  shortsEl.disabled = !on;
+  save({ enabled: on });
 });
 contextEl.addEventListener('change', () => save({ showContext: contextEl.checked }));
+shortsEl.addEventListener('change', () => save({ enableShorts: shortsEl.checked }));
 
 chrome.storage.onChanged.addListener(async (changes, area) => {
-  if (area !== 'sync' || !('enabled' in changes || 'showContext' in changes)) return;
+  if (area !== 'sync' || !('enabled' in changes || 'showContext' in changes || 'enableShorts' in changes)) return;
   try {
     render(await chrome.storage.sync.get(DEFAULTS));
   } catch (e) {
